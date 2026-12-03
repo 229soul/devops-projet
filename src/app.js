@@ -16,26 +16,15 @@ app.get('/health', (req, res) => {
 
 // F1 — Lister les tâches (filtre optionnel : ?done=true ou ?done=false)
 app.get('/tasks', (req, res) => {
-let result = tasks.list();
-if (req.query.done === 'true' || req.query.done === 'false') {
-const done = req.query.done === 'true';
-result = result.filter((task) => task.done === done);
-}
-res.json(result);
-});
-
-
-// F2 — Créer une tâche
-app.post('/tasks', (req, res) => {
-  const title = req.body && req.body.title;
-  if (typeof title !== 'string' || title.trim() === '') {
-    return res.status(400).json({ error: 'Le champ "title" est obligatoire.' });
+  let result = tasks.list();
+  if (req.query.done === 'true' || req.query.done === 'false') {
+    const done = req.query.done === 'true';
+    result = result.filter((task) => task.done === done);
   }
-  return res.status(201).json(tasks.create(title.trim()));
+  res.json(result);
 });
 
 // F2 — Créer une tâche (priorité optionnelle : basse, normale ou haute)
-// F2 Créer une tâche (priorité optionnelle : basse, normale ou haute)
 const PRIORITIES = ['basse', 'normale', 'haute'];
 app.post('/tasks', (req, res) => {
   const title = req.body && req.body.title;
@@ -79,11 +68,12 @@ app.delete('/tasks/:id', (req, res) => {
   }
   return res.status(204).end();
 });
+
 // Statistiques
 app.get('/stats', (req, res) => {
-const all = tasks.list();
-const done = all.filter((task) => task.done).length;
-res.json({ total: all.length, done, todo: all.length - done });
+  const all = tasks.list();
+  const done = all.filter((task) => task.done).length;
+  res.json({ total: all.length, done, todo: all.length - done });
 });
 
 module.exports = app;
