@@ -133,17 +133,10 @@ test('POST /tasks refuse une priorité inconnue', async () => {
 });
 
 test('GET /stats reste à jour après un ajout', async () => {
-<<<<<<< HEAD
-const avant = await (await fetch(`${baseUrl}/stats`)).json();
-await sendJson('POST', '/tasks', { title: 'Nouvelle tâche' });
-const apres = await (await fetch(`${baseUrl}/stats`)).json();
-assert.strictEqual(apres.total, avant.total + 1);
-});
-
-=======
+test('GET /stats reste à jour après un ajout', async () => {
   const avant = await (await fetch(`${baseUrl}/stats`)).json();
   await sendJson('POST', '/tasks', { title: 'Nouvelle tâche' });
   const apres = await (await fetch(`${baseUrl}/stats`)).json();
   assert.strictEqual(apres.total, avant.total + 1);
 });
->>>>>>> fd31a3ca0b78db5041262464253aacd0cc7f557d
+});
