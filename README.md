@@ -1,15 +1,40 @@
 # devops-projet
 
-API de gestion de tâches (Node.js, Express) fournie pour le projet DevOps en binôme.
-L'application est complète et testée : votre travail porte uniquement sur le pipeline CI/CD
-et sur la façon de travailler à deux avec GitHub.
+## Auteurs
+- Dan Agossa (`@229soul`)
+- [Nom de ton binôme]
 
-> Remplacez cette ligne par les noms du binôme et le badge de statut du pipeline.
+## Description
+API REST Node.js / Express avec pipeline CI/CD GitHub Actions :
+- **CI :** lint (`eslint`) et tests (`node --test`) sur Node 22 et 24.
+- **Staging :** déploiement auto sur le port `3001`.
+- **Production :** déploiement avec approbation sur le port `3002` + release auto.
+- **Rollback :** restauration rapide via le workflow `rollback.yml`.
 
-## Démarrer
+## Routes principales
+- `GET /` : version de l'application
+- `GET /health` : état du service
+- `GET /tasks` : liste des tâches (`?done=true|false`)
+- `POST /tasks` : ajoute une tâche (`title`, `priority`)
+- `PATCH /tasks/:id` : modifie le statut `done`
+- `DELETE /tasks/:id` : supprime une tâche
+- `GET /stats` : statistiques (`total`, `done`, `todo`)
 
-Prérequis : Node.js 22 ou plus (déjà installé dans GitHub Codespaces).
 
+
+
+
+
+
+
+
+------------------------------------------------------------------------
+
+## Démarrage rapide
+```bash
+npm install
+npm test
+npm start
 ```bash
 npm ci          # installe exactement les versions du package-lock.json
 npm run lint    # vérifie le style du code
