@@ -1,4 +1,21 @@
-ci:
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -35,3 +52,76 @@ ci:
           name: app
           path: app.zip
           retention-days: 7
+
+  deploy-staging:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: staging
+    env:
+      APP_DIR: /tmp/devops-projet/staging
+      APP_PORT: 3001
+    steps:
+      - name: Télécharger l'artefact
+        uses: actions/download-artifact@v4
+        with:
+          name: app
+
+      - name: Déployer en staging
+        run: |
+          pkill -f "$APP_DIR/src/server.js" || true
+          rm -rf "$APP_DIR" && mkdir -p "$APP_DIR"
+          unzip -q app.zip -d "$APP_DIR"
+          RUNNER_TRACKING_ID="" PORT=$APP_PORT APP_VERSION=${{ github.sha }} \
+          nohup node "$APP_DIR/src/server.js" > "$APP_DIR/app.log" 2>&1 &
+
+      - name: Test de fumée fonctionnel staging (M6)
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS "http://localhost:$APP_PORT/health" && curl -fsS "http://localhost:$APP_PORT/" | grep -q "${{ github.sha }}"; then
+              STATUS=$(curl -s -o /tmp/task_post.json -w "%{http_code}" -X POST "http://localhost:$APP_PORT/tasks" \
+                -H "Content-Type: application/json" \
+                -d '{"title":"Smoke test M6"}')
+              echo "Code HTTP POST /tasks : $STATUS"
+              test "$STATUS" = "201"
+              curl -fsS "http://localhost:$APP_PORT/tasks/1" | grep -q "Smoke test M6"
+              echo "Staging fonctionnel OK (201 + GET /tasks/1)"
+              exit 0
+            fi
+            sleep 3
+          done
+          cat "$APP_DIR/app.log"
+          exit 1
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: self-hosted
+    environment: production
+    env:
+      APP_DIR: /tmp/devops-projet/production
+      APP_PORT: 3002
+    steps:
+      - name: Télécharger l'artefact
+        uses: actions/download-artifact@v4
+        with:
+          name: app
+
+      - name: Déployer en production
+        run: |
+          pkill -f "$APP_DIR/src/server.js" || true
+          rm -rf "$APP_DIR" && mkdir -p "$APP_DIR"
+          unzip -q app.zip -d "$APP_DIR"
+          RUNNER_TRACKING_ID="" PORT=$APP_PORT APP_VERSION=${{ github.sha }} \
+          nohup node "$APP_DIR/src/server.js" > "$APP_DIR/app.log" 2>&1 &
+
+      - name: Test de fumée production (lecture seule)
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS "http://localhost:$APP_PORT/health" && curl -fsS "http://localhost:$APP_PORT/" | grep -q "${{ github.sha }}"; then
+              echo "Production OK"
+              exit 0
+            fi
+            sleep 3
+          done
+          cat "$APP_DIR/app.log"
+          exit 1
