@@ -44,7 +44,7 @@ app.post('/tasks', (req, res) => {
   }
   const priority = (req.body && req.body.priority) || 'normale';
   if (!PRIORITIES.includes(priority)) {
-    return res.status(400).json({ error: 'La priorité doit valoir basse, normale ou haute.' });
+    return res.status(400).json({ error: 'La priorité doit valoir basse, normale ou haute..' });
   }
   return res.status(201).json(tasks.create(title.trim(), priority));
 });
