@@ -76,7 +76,7 @@ jobs:
       APP_DIR: /tmp/devops-projet/staging
       APP_PORT: 3001
     steps:
-      - name: Télécharger l'artefact
+      - name: Téléchargere l'artefact
         uses: actions/download-artifact@v4
         with:
           name: app
