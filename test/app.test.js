@@ -138,4 +138,3 @@ test('GET /stats reste à jour après un ajout', async () => {
   const apres = await (await fetch(`${baseUrl}/stats`)).json();
   assert.strictEqual(apres.total, avant.total + 1);
 });
-});
