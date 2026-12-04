@@ -20,14 +20,6 @@ API REST Node.js / Express avec pipeline CI/CD GitHub Actions :
 - `DELETE /tasks/:id` : supprime une tâche
 - `GET /stats` : statistiques (`total`, `done`, `todo`)
 
-
-
-
-
-
-
-
-
 ------------------------------------------------------------------------
 
 ## Démarrage rapide
