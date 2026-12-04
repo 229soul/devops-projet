@@ -1,8 +1,7 @@
 # devops-projet
 
-## Auteurs
+## Auteur
 - Dan Agossa (`@229soul`)
-- [Nom de ton binôme]
 
 ## Description
 API REST Node.js / Express avec pipeline CI/CD GitHub Actions :
