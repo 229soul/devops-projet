@@ -1,10 +1,26 @@
 const express = require('express');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const tasks = require('./tasks');
 
 const app = express();
 const VERSION = process.env.APP_VERSION || 'dev';
 
-app.use(express.json());
+// Sécurité : en-têtes HTTP protecteurs, et on masque Express
+app.use(helmet());
+app.disable('x-powered-by');
+
+// Sécurité : 100 requêtes par minute et par IP, sauf /health
+app.use(rateLimit({
+  windowMs: 60 * 1000,
+  limit: 100,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skip: (req) => req.path === '/health',
+}));
+
+// Sécurité : refus des corps JSON de plus de 10 ko
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/', (req, res) => {
   res.json({ message: 'API de tâches', version: VERSION });
