@@ -13,6 +13,7 @@ API REST Node.js / Express avec pipeline CI/CD GitHub Actions :
 - **Staging :** déploiement automatique sur le port `3001` avec test de fumée (`/health`).
 - **Production :** déploiement sur le port `3002` après approbation + création automatique de release.
 - **Rollback :** restauration rapide en production via le workflow `rollback.yml`.
+- **Maintenance (Dependabot) :** analyse hebdomadaire (`weekly`) des dépendances `npm` et `github-actions` avec ouverture automatique de Pull Requests testées par la CI.
 
 ## Démarrage rapide
 
